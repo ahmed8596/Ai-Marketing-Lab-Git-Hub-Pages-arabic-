@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Marketing Lab — بالعربي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;700&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;         /* slate-900 */
+      --card:#0b1320;       /* dark */
+      --card2:#111827;      /* gray-900 */
+      --muted:#94a3b8;      /* slate-400 */
+      --text:#e5e7eb;       /* gray-200 */
+      --accent:#e11d48;     /* rose-600 */
+      --accent-2:#06b6d4;   /* cyan-500 */
+      --ok:#22c55e;
+      --warn:#f59e0b;
+      --err:#ef4444;
+      --radius:20px;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;background:radial-gradient(1200px 700px at 80% -10%,rgba(6,182,212,.08),transparent),
+                                  radial-gradient(900px 600px at -10% 60%,rgba(225,29,72,.08),transparent),
+                                  var(--bg);
+      color:var(--text);font-family:'Tajawal',system-ui,-apple-system,Segoe UI,Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+      -webkit-font-smoothing:antialiased;line-height:1.6;
+    }
+    .wrap{max-width:1100px;margin:auto;padding:24px}
+    header{
+      display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px
+    }
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));box-shadow:var(--shadow)}
+    h1{font-size:22px;margin:0;font-weight:700}
+    .sub{color:var(--muted);font-size:14px}
+
+    .topbar{display:flex;gap:8px;flex-wrap:wrap}
+    .btn, button{appearance:none;border:1px solid #233047;background:#101827;color:var(--text);
+      padding:10px 14px;border-radius:12px;cursor:pointer;transition:.2s;box-shadow:0 1px 0 rgba(255,255,255,.04) inset}
+    .btn:hover{transform:translateY(-1px);border-color:#3b4a6b}
+    .btn.primary{background:linear-gradient(135deg,var(--accent),#b91c1c);border-color:transparent}
+    .btn.ghost{background:transparent;border-color:#334155}
+
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .tab{padding:10px 14px;border-radius:999px;background:#0b1220;border:1px solid #233047;cursor:pointer;font-weight:600}
+    .tab.active{background:linear-gradient(135deg,rgba(6,182,212,.18),rgba(225,29,72,.18));border-color:transparent}
+
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+
+    .card{background:#0b1220;border:1px solid #1f2a44;border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+    .card h3{margin:0 0 8px;font-size:18px}
+    .card .hint{color:var(--muted);font-size:13px;margin-bottom:8px}
+
+    label{display:block;margin:10px 0 6px;font-weight:700}
+    input[type="text"], input[type="number"], textarea, select{
+      width:100%;background:#0b1320;border:1px solid #233047;color:var(--text);
+      border-radius:12px;padding:12px 12px;font-family:inherit;outline:none;transition:.2s
+    }
+    textarea{min-height:120px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width:700px){.row{grid-template-columns:1fr}}
+
+    .out{background:#0b1320;border:1px dashed #334155;border-radius:14px;padding:12px;min-height:120px;white-space:pre-wrap}
+    .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+    .footer{margin-top:24px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+    .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#0b1320;border:1px solid #334155;font-size:12px}
+    .ok{color:var(--ok)} .warn{color:var(--warn)} .err{color:var(--err)}
+
+    .divider{height:1px;background:linear-gradient(90deg,transparent,#233047,transparent);margin:12px 0}
+
+    .pill{padding:6px 10px;border:1px solid #2b3754;border-radius:999px;display:inline-flex;gap:6px;align-items:center}
+    .tag{display:inline-block;margin:4px 6px 0 0}
+
+    .toast{position:fixed;bottom:18px;inset-inline:18px;left:18px;right:18px;margin:auto;max-width:360px;background:#0b1220;border:1px solid #233047;color:var(--text);padding:12px 14px;border-radius:14px;box-shadow:var(--shadow);opacity:0;transform:translateY(8px);transition:.25s}
+    .toast.show{opacity:1;transform:none}
+
+    .kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;background:#0b1320;border:1px solid #334155;border-radius:6px;padding:2px 6px;font-size:12px}
+
+    .switch{display:inline-flex;align-items:center;gap:8px}
+    .switch input{width:42px;height:26px;appearance:none;background:#0b1320;border:1px solid #334155;border-radius:999px;position:relative;outline:none;cursor:pointer;transition:.2s}
+    .switch input:checked{background:#12314a;border-color:#2ea2b8}
+    .switch input:before{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#e5e7eb;top:3px;right:3px;transition:.2s}
+    .switch input:checked:before{right:21px;background:#cffafe}
+
+    dialog{background:#0b1220;color:var(--text);border:1px solid #233047;border-radius:16px;box-shadow:var(--shadow);padding:16px}
+    dialog::backdrop{background:rgba(2,6,23,.6)}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>AI Marketing Lab</h1>
+          <div class="sub">ثلاث أدوات سريعة: مولِّد نصوص | مولِّد هاشتاقات | اختبار العميل</div>
+        </div>
+      </div>
+      <div class="topbar">
+        <button class="btn ghost" id="settingsBtn">الإعدادات</button>
+        <a class="btn" href="#" id="exportBtn">تصدير النتائج</a>
+        <a class="btn primary" href="#" id="publishHint">دليل النشر على GitHub Pages</a>
+      </div>
+    </header>
+
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-tab="copy">مولِّد النصوص الإعلانية</div>
+      <div class="tab" data-tab="hashtags">مولِّد الهاشتاقات</div>
+      <div class="tab" data-tab="quiz">اختبار: نوع العميل</div>
+    </div>
+
+    <!-- COPY GENERATOR -->
+    <section class="grid tabpanel" id="tab-copy" role="tabpanel">
+      <div class="card">
+        <h3>أدخل تفاصيل المنتج/الخدمة</h3>
+        <div class="hint">كل ما كانت التفاصيل أوضح، كانت النتيجة أقوى.</div>
+        <label>الوصف المختصر</label>
+        <input type="text" id="copy-topic" placeholder="مثال: تيشيرت قطن 100% من LIGEER بقصّة رياضية وخياطة متينة" />
+        <div class="row">
+          <div>
+            <label>المنصّة</label>
+            <select id="copy-platform">
+              <option value="generic">عام</option>
+              <option value="snap">Snapchat</option>
+              <option value="tiktok">TikTok</option>
+              <option value="insta">Instagram</option>
+              <option value="trendyol">Trendyol</option>
+              <option value="salla">Salla</option>
+              <option value="x">X (Twitter)</option>
+            </select>
+          </div>
+          <div>
+            <label>النبرة</label>
+            <select id="copy-tone">
+              <option value="direct">مباشر وحاد</option>
+              <option value="friendly">ودّي وبسيط</option>
+              <option value="luxury">فخم وراقي</option>
+              <option value="energetic">رياضي وحماسي</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>اللغة</label>
+            <select id="copy-lang">
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+              <option value="both">العربية + English</option>
+            </select>
+          </div>
+          <div>
+            <label>الطول</label>
+            <select id="copy-length">
+              <option value="short">قصير (سريع)</option>
+              <option value="medium">متوسط</option>
+              <option value="long">طويل (تفصيلي)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="generateCopy">ولّد النص</button>
+          <button class="btn" id="copyCopy">نسخ</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>النتيجة</h3>
+        <div class="hint">تقدر تشتغل Offline (بدون مفتاح API)، أو تقوي المخرجات عبر إعداد مفتاح OpenAI في الإعدادات.</div>
+        <div class="out" id="copy-out" aria-live="polite"></div>
+        <div class="divider"></div>
+        <div class="badge"><span class="ok">●</span> وضع: <span id="modeLabel">Offline</span></div>
+      </div>
+    </section>
+
+    <!-- HASHTAGS -->
+    <section class="grid tabpanel" id="tab-hashtags" role="tabpanel" hidden>
+      <div class="card">
+        <h3>تفاصيل المحتوى</h3>
+        <label>موضوع/كلمات دلالية</label>
+        <input type="text" id="hash-topic" placeholder="مثال: تيشيرت رياضي رجالي سريع الجفاف، تمرين، صيف، LIGEER" />
+        <div class="row">
+          <div>
+            <label>لغة الهاشتاقات</label>
+            <select id="hash-lang">
+              <option value="both">العربية + English</option>
+              <option value="ar">العربية</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div>
+            <label>العدد المطلوب</label>
+            <input type="number" id="hash-count" value="20" min="5" max="50" />
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="generateHashtags">ولّد هاشتاقات</button>
+          <button class="btn" id="copyHashtags">نسخ</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>النتيجة</h3>
+        <div class="out" id="hash-out" aria-live="polite"></div>
+        <div class="divider"></div>
+        <div class="badge">نصيحة: امزج العام (مثل #رياضة) مع الدقيق (#تيشيرت_رياضي)</div>
+      </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section class="grid tabpanel" id="tab-quiz" role="tabpanel" hidden>
+      <div class="card">
+        <h3>أسئلة سريعة عن العميل المستهدف</h3>
+        <div class="hint">جاوب بشكل تقريبي. الهدف نطلع نوع العميل ورسالة مناسبة.</div>
+        <div class="row">
+          <div>
+            <label>أهم دافع للشراء؟</label>
+            <select id="q1">
+              <option value="value">السعر والقيمة</option>
+              <option value="quality">الجودة والمتانة</option>
+              <option value="trend">الموضة/المظهر</option>
+              <option value="performance">الأداء/النتيجة</option>
+            </select>
+          </div>
+          <div>
+            <label>حساسيته للعروض؟</label>
+            <select id="q2">
+              <option value="high">عالية</option>
+              <option value="medium">متوسطة</option>
+              <option value="low">منخفضة</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>أسلوب التواصل المفضل؟</label>
+            <select id="q3">
+              <option value="direct">مباشر وسريع</option>
+              <option value="story">قصة وتجربة</option>
+              <option value="data">أرقام وتجارب</option>
+              <option value="luxury">لغة فاخرة</option>
+            </select>
+          </div>
+          <div>
+            <label>منصّة رئيسية؟</label>
+            <select id="q4">
+              <option value="snap">Snapchat</option>
+              <option value="tiktok">TikTok</option>
+              <option value="insta">Instagram</option>
+              <option value="x">X (Twitter)</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn primary" id="runQuiz">حلّل</button>
+          <button class="btn" id="copyQuiz">نسخ النتائج</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>النتيجة</h3>
+        <div class="out" id="quiz-out" aria-live="polite"></div>
+        <div class="divider"></div>
+        <div class="badge">نصائح تُبنَى على النتيجة + CTA جاهزة للنشر</div>
+      </div>
+    </section>
+
+    <div class="footer">
+      <div class="badge">لا يتطلب Backend — يعمل على GitHub Pages</div>
+      <div class="badge">يحفظ إعداداتك محليًا <span class="kbd">localStorage</span></div>
+      <div class="badge">مفتاح OpenAI اختياري</div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <dialog id="settingsModal">
+    <form method="dialog">
+      <h3 style="margin-top:0">الإعدادات</h3>
+      <p class="hint">إدخال مفتاح OpenAI (اختياري). إن أدخلته من المتصفح فالمفتاح مكشوف. للاستخدام الآمن لاحقًا استخدم Proxy (Cloudflare Worker) — لاحقًا نضيفه.</p>
+      <label>OpenAI API Key</label>
+      <input type="text" id="apiKeyInput" placeholder="sk-..." />
+      <div style="margin-top:10px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn ghost" value="cancel">إلغاء</button>
+        <button class="btn" id="saveKey" value="default">حفظ</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ------- helpers -------
+    const $ = (sel)=>document.querySelector(sel);
+    const $$ = (sel)=>Array.from(document.querySelectorAll(sel));
+    const toast = (msg)=>{const el=$('#toast'); el.textContent=msg; el.classList.add('show'); setTimeout(()=>el.classList.remove('show'),1800)};
+
+    // Tabs
+    const tabs = $$('#tabs .tab');
+    tabs.forEach(t=>t.addEventListener('click',()=>{
+      tabs.forEach(x=>x.classList.remove('active'));
+      t.classList.add('active');
+      const id = t.dataset.tab;
+      $$('.tabpanel').forEach(p=>p.hidden = !p.id.endsWith(id));
+    }))
+
+    // Settings modal
+    const settingsModal = $('#settingsModal');
+    $('#settingsBtn').onclick=()=>settingsModal.showModal();
+    $('#saveKey').onclick=(e)=>{
+      e.preventDefault();
+      const v = $('#apiKeyInput').value.trim();
+      if(v){ localStorage.setItem('OPENAI_KEY', v); toast('تم حفظ المفتاح'); updateModeLabel(); settingsModal.close(); }
+      else{ localStorage.removeItem('OPENAI_KEY'); toast('تم حذف المفتاح'); updateModeLabel(); settingsModal.close(); }
+    };
+
+    function updateModeLabel(){
+      const hasKey = !!localStorage.getItem('OPENAI_KEY');
+      $('#modeLabel').textContent = hasKey? 'OpenAI API' : 'Offline';
+    }
+    updateModeLabel();
+
+    // Export results
+    $('#exportBtn').onclick=(e)=>{
+      e.preventDefault();
+      const data = {
+        copy: $('#copy-out').innerText,
+        hashtags: $('#hash-out').innerText,
+        quiz: $('#quiz-out').innerText,
+        ts: new Date().toISOString()
+      };
+      const blob = new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a=document.createElement('a');
+      a.href=url; a.download='ai-marketing-lab-results.json'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),5000);
+    };
+
+    // Publish hint
+    $('#publishHint').onclick=(e)=>{
+      e.preventDefault();
+      alert('خطوات سريعة: \n1) أنشئ مستودع GitHub جديد \n2) احفظ هذا الملف باسم index.html في جذر المستودع \n3) من Settings > Pages اختر Deploy from a branch وفرع main \n4) عد للدومين الظاهر لك.');
+    }
+
+    // --------- OFFLINE copy generator (rule-based) ---------
+    function offlineCopy({topic, platform, tone, lang, length}){
+      const tones = {
+        direct:{ar:['خلك عملي: ','الخلاصة: ','بدون لف: '], en:['Straight talk: ','Bottom line: ','No fluff: ']},
+        friendly:{ar:['خلك على راحتك: ','خبر حلو: ','جربها وبتشكرنا: '], en:['Good news: ','You\'ll like this: ','Try it and thank us later: ']},
+        luxury:{ar:['تفاصيل تفرق: ','صنعة فاخرة: ','اختيار يعرف قيمته: '], en:['Refined details: ','Crafted luxury: ','An elevated choice: ']},
+        energetic:{ar:['جاهز تتحرك؟ ','وقت الفعالية: ','شغّل حماسك: '], en:['Let\'s move: ','Game on: ','Feel the rush: ']}
+      };
+      const platforms = {
+        generic:{ar:[''], en:['']},
+        snap:{ar:['⚡ مناسب للسناب. '], en:['⚡ Snapchat-friendly. ']},
+        tiktok:{ar:['🎵 مناسب للتيك توك. '], en:['🎵 TikTok-ready. ']},
+        insta:{ar:['📸 مناسب للإنستغرام. '], en:['📸 Instagram-ready. ']},
+        trendyol:{ar:['🛒 تحسين للعنوان والوصف. '], en:['🛒 Optimized for listing. ']},
+        salla:{ar:['🛒 متوافق مع سلة. '], en:['🛒 Salla-friendly. ']},
+        x:{ar:['🗣️ قصير وواضح. '], en:['🗣️ Concise for X. ']}
+      };
+      const lenMap = {short:60, medium:120, long:220};
+
+      function craft(langCode){
+        const isAr = langCode==='ar';
+        const toneArr = tones[tone][isAr?'ar':'en'];
+        const pf = platforms[platform][isAr?'ar':'en'][0]||'';
+        const hook = toneArr[Math.floor(Math.random()*toneArr.length)];
+        const benefit = isAr? 'راحة، جودة، وسعر يناسبك.' : 'Comfort, quality, and fair value.';
+        const cta = isAr? 'اطلب الآن – قبل نفاد الكمية.' : 'Order now — before it sells out.';
+        let txt = `${hook}${topic}. ${pf}${benefit} ${cta}`;
+        const max = lenMap[length];
+        if(txt.length>max){ txt = txt.slice(0,max-1)+'…'; }
+        return txt;
+      }
+
+      if(lang==='both') return craft('ar')+"\n\n"+craft('en');
+      if(lang==='en') return craft('en');
+      return craft('ar');
+    }
+
+    // --------- OpenAI copy (optional) ---------
+    async function openaiCopy(payload){
+      const key = localStorage.getItem('OPENAI_KEY');
+      if(!key) return null;
+      const prompt = `اكتب نصًا إعلانيًا ${payload.length==='short'?'قصيرًا':payload.length==='medium'?'متوسط الطول':'طويلًا'}، بنبرة ${payload.tone==='direct'?'مباشرة وحادة':payload.tone==='friendly'?'ودّية وبسيطة':payload.tone==='luxury'?'فاخرة وراقية':'رياضية وحماسية'}, لمنصة ${payload.platform}. الموضوع: ${payload.topic}. اللغة: ${payload.lang==='both'?'العربية والإنجليزية':payload.lang==='ar'?'العربية':'الإنجليزية'}. اجعل CTA واضحًا.`;
+      const sys = 'أنت كاتب إعلانات محترف، مباشر، واضح، بلا حشو.';
+      try{
+        const r = await fetch('https://api.openai.com/v1/responses',{
+          method:'POST',
+          headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
+          body: JSON.stringify({
+            model:'gpt-4o-mini',
+            input:[{role:'system',content:sys},{role:'user',content:prompt}]
+          })
+        });
+        const j = await r.json();
+        const out = j?.output?.[0]?.content?.[0]?.text || j?.choices?.[0]?.message?.content || '';
+        return out.trim();
+      }catch(err){
+        console.error(err); return null;
+      }
+    }
+
+    // Events: Copy Generator
+    $('#generateCopy').onclick = async()=>{
+      const payload = {
+        topic: $('#copy-topic').value.trim() || 'منتج رياضي عملي من LIGEER مخصص للاستخدام اليومي بأداء ممتاز',
+        platform: $('#copy-platform').value,
+        tone: $('#copy-tone').value,
+        lang: $('#copy-lang').value,
+        length: $('#copy-length').value
+      };
+      $('#copy-out').textContent = '... جارٍ التوليد';
+      const apiOut = await openaiCopy(payload);
+      if(apiOut){ $('#copy-out').textContent = apiOut; toast('تم التوليد عبر OpenAI'); }
+      else{ $('#copy-out').textContent = offlineCopy(payload); toast('تم التوليد بوضع Offline'); }
+    };
+    $('#copyCopy').onclick=()=>{navigator.clipboard.writeText($('#copy-out').innerText); toast('نُسِخ النص');};
+
+    // --------- Hashtag generator ---------
+    function slugifyArEn(s){
+      return s.toLowerCase()
+        .replace(/[ء-ي]/g, ch=>({
+          'أ':'ا','إ':'ا','آ':'ا','ى':'ي','ئ':'ي','ؤ':'و'
+        }[ch]||ch))
+        .replace(/[^a-z0-9\u0621-\u064A\s-_]/g,'')
+        .trim();
+    }
+    function makeHashtags({topic, lang, count}){
+      const tokens = slugifyArEn(topic).split(/[,\s]+/).filter(Boolean);
+      const baseAr = ['رياضة','ملابس','تمرين','جودة','راحة','موضة','صيف','شتاء','سعودية','عروض','خصم'];
+      const baseEn = ['sports','fitness','athleisure','training','quality','comfort','style','summer','saudi','offer','sale'];
+      let poolAr = new Set([...tokens.filter(t=>/[\u0621-\u064A]/.test(t)),...baseAr]);
+      let poolEn = new Set([...tokens.filter(t=>/[a-z]/.test(t)),...baseEn]);
+      const out = new Set();
+      function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+      while(out.size < count){
+        const useAr = lang!=='en' && (lang==='ar' || Math.random()>.5);
+        if(useAr){
+          const t = pick([...poolAr]);
+          if(t) out.add('#'+t.replace(/\s+/g,'_'));
+        }else{
+          const t = pick([...poolEn]);
+          if(t) out.add('#'+t.replace(/\s+/g,''));
+        }
+        // combos
+        if(out.size<count && Math.random()>.65){
+          const brand = Math.random()>.5? '#LIGEER' : '#NEWSport';
+          out.add(brand);
+        }
+      }
+      return Array.from(out).slice(0,count);
+    }
+
+    $('#generateHashtags').onclick=()=>{
+      const payload = {
+        topic: $('#hash-topic').value || 'LIGEER sports tee quick-dry تمرين جيم رياضي',
+        lang: $('#hash-lang').value,
+        count: Math.min(50, Math.max(5, parseInt($('#hash-count').value||20)))
+      };
+      const tags = makeHashtags(payload);
+      $('#hash-out').textContent = tags.join(' ');
+      toast('تم توليد الهاشتاقات');
+    };
+    $('#copyHashtags').onclick=()=>{navigator.clipboard.writeText($('#hash-out').innerText); toast('نُسِخت الهاشتاقات');};
+
+    // --------- Quiz ---------
+    function analyzeQuiz(q1,q2,q3,q4){
+      const personaMap = {
+        value:'صياد الصفقات',
+        quality:'اللّياقي الواعي',
+        trend:'المُتجهّز للموضة',
+        performance:'المهووس بالأداء'
+      };
+      const p = personaMap[q1];
+      const ctaByPlatform = {snap:'اسحب للأعلى', tiktok:'اضغط الرابط في البايو', insta:'تسوّق الآن', x:'تفاصيل أكثر'}
+      const cta = ctaByPlatform[q4]||'اطلب الآن';
+      const angle = {
+        value:'ركّز على السعر العادل + عرض محدود + شحن/إرجاع سهل',
+        quality:'ركّز على الخامة، التقفيل، الضمان، وآراء العملاء',
+        trend:'ركّز على الشكل، الصور، مطابقة الموضة، وتنسيقات جاهزة',
+        performance:'ركّز على النتائج، السرعة، التجربة الفعلية، قبل/بعد'
+      }[q1];
+      const incentive = {high:'قسيمة + عدّاد وقت', medium:'هدية/شحن', low:'قوة المنتج تكفي'}[q2];
+      const tone = {direct:'صياغة مباشرة قصيرة', story:'قصة/سيناريو بسيط', data:'نِسَب وأرقام واقعية', luxury:'لغة راقية ولمسات فخمة'}[q3];
+
+      const sampleCopy = `الخلاصة: ${angle}.\n\nCTA: ${cta}.\n\nتحسين النص: ${tone}.\n\nحافز: ${incentive}.`;
+      return {persona:p, angle, cta, tone, incentive, sampleCopy};
+    }
+
+    $('#runQuiz').onclick=()=>{
+      const q1=$('#q1').value, q2=$('#q2').value, q3=$('#q3').value, q4=$('#q4').value;
+      const r = analyzeQuiz(q1,q2,q3,q4);
+      $('#quiz-out').textContent = `نوع العميل: ${r.persona}\n\n${r.sampleCopy}`;
+      toast('تم التحليل');
+    };
+    $('#copyQuiz').onclick=()=>{navigator.clipboard.writeText($('#quiz-out').innerText); toast('نُسخ التحليل');};
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown',(e)=>{
+      if(e.key==='/' && document.activeElement.tagName!=='INPUT' && document.activeElement.tagName!=='TEXTAREA'){
+        e.preventDefault(); $('#copy-topic').focus();
+        toast('اختصار: ابدأ بالكتابة…');
+      }
+    });
+  </script>
+</body>
+</html>
